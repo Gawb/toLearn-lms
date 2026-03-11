@@ -1,0 +1,18 @@
+
+> lms-frontend@0.0.0 build
+> tsc -b && vite build
+
+src/presentation/components/Modal.tsx(26,19): error TS2304: Cannot find name 't'.
+src/presentation/components/Modal.tsx(27,18): error TS2304: Cannot find name 't'.
+src/presentation/components/Modal.tsx(32,11): error TS6133: 't' is declared but its value is never read.
+src/presentation/components/forms/CourseForm.tsx(26,18): error TS2304: Cannot find name 't'.
+src/presentation/components/forms/CourseForm.tsx(27,17): error TS2304: Cannot find name 't'.
+src/presentation/components/forms/LessonForm.tsx(32,18): error TS2304: Cannot find name 't'.
+src/presentation/components/forms/LessonForm.tsx(33,17): error TS2304: Cannot find name 't'.
+src/presentation/context/LanguageContext.tsx(31,13): error TS2451: Cannot redeclare block-scoped variable 't'.
+src/presentation/context/LanguageContext.tsx(39,11): error TS2451: Cannot redeclare block-scoped variable 't'.
+src/presentation/pages/MyCoursesPage.tsx(87,45): error TS2304: Cannot find name 't'.
+src/presentation/pages/MyCoursesPage.tsx(98,22): error TS2304: Cannot find name 't'.
+src/presentation/pages/MyCoursesPage.tsx(110,54): error TS2304: Cannot find name 't'.
+src/presentation/pages/MyCoursesPage.tsx(116,30): error TS2304: Cannot find name 't'.
+src/presentation/pages/SettingsPage.tsx(9,11): error TS6133: 'user' is declared but its value is never read.

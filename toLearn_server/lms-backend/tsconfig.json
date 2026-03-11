@@ -1,0 +1,54 @@
+{
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "resolvePackageJsonExports": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "removeComments": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2023",
+    "sourceMap": true,
+    "outDir": "./dist",
+    "baseUrl": "./",
+    "paths": {
+      "@/*": [
+        "src/*"
+      ],
+      "@auth/*": [
+        "src/auth/*"
+      ],
+      "@courses/*": [
+        "src/courses/*"
+      ],
+      "@enrollments/*": [
+        "src/enrollments/*"
+      ],
+      "@evaluations/*": [
+        "src/evaluations/*"
+      ],
+      "@lessons/*": [
+        "src/lessons/*"
+      ],
+      "@modules/*": [
+        "src/modules/*"
+      ],
+      "@users/*": [
+        "src/users/*"
+      ],
+      "@common/*": [
+        "src/common/*"
+      ]
+    },
+    "incremental": true,
+    "skipLibCheck": true,
+    "strictNullChecks": true,
+    "forceConsistentCasingInFileNames": true,
+    "noImplicitAny": true,
+    "strictBindCallApply": false,
+    "noFallthroughCasesInSwitch": false
+  }
+}

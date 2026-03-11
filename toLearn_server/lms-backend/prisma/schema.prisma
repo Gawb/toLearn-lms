@@ -1,0 +1,201 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+  VIEWER
+  REVIEWER
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+}
+
+enum CourseStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  REJECTED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  firstName String?
+  lastName  String?
+  phone     String?
+  role      Role   @default(STUDENT)
+  points    Int    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  enrollments Enrollment[]
+  lessonProgress LessonProgress[]
+  evaluationResults EvaluationResult[]
+  courseReviews CourseReviewer[]
+  courseEditors CourseEditor[]
+  courses       Course[]
+}
+
+model Course {
+  id               String   @id @default(uuid())
+  title            String
+  description      String?
+  passingThreshold Int?     @default(60)
+  price            Float    @default(0)
+  status           CourseStatus @default(DRAFT)
+  authorId         String
+  author           User     @relation(fields: [authorId], references: [id])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  publishedAt      DateTime?
+  modules          Module[]
+  enrollments      Enrollment[]
+  reviewers        CourseReviewer[]
+  editors          CourseEditor[]
+
+  @@index([authorId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ... existing models ...
+
+model CourseReviewer {
+  id        String   @id @default(uuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+
+  @@unique([courseId, userId])
+}
+
+model CourseEditor {
+  id        String   @id @default(uuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+
+  @@unique([courseId, userId])
+}
+
+model Module {
+  id          String   @id @default(uuid())
+  title       String
+  order       Int      @default(0)
+  weight      Int      @default(100)
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons     Lesson[]
+  evaluation  Evaluation?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([courseId])
+  @@index([order])
+}
+
+model Lesson {
+  id           String   @id @default(uuid())
+  title        String
+  content      String   @db.Text
+  videoUrl     String?
+  resourceType String   @default("VIDEO")
+  moduleId     String
+  module       Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  // courseId     String? // Removed after migration
+  progress     LessonProgress[]
+
+  @@index([moduleId])
+}
+
+model Evaluation {
+  id               String   @id @default(uuid())
+  title            String
+  passingThreshold Int      @default(60)
+  moduleId         String   @unique
+  module           Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  questions        Question[]
+  results          EvaluationResult[]
+
+  @@index([moduleId])
+}
+
+model Question {
+  id           String   @id @default(uuid())
+  content      String
+  points       Int      @default(1)
+  evaluationId String
+  evaluation   Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  answers      Answer[]
+}
+
+model Answer {
+  id          String   @id @default(uuid())
+  content     String
+  isCorrect   Boolean  @default(false)
+  questionId  String
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+model LessonProgress {
+  id          String   @id @default(uuid())
+  completedAt DateTime @default(now())
+
+  studentId   String
+  student     User     @relation(fields: [studentId], references: [id])
+
+  lessonId    String
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, lessonId])
+  @@index([studentId])
+  @@index([lessonId])
+}
+
+model Enrollment {
+  id        String   @id @default(uuid())
+  enrolledAt DateTime @default(now())
+  progress  Int      @default(0)
+  status    EnrollmentStatus @default(ACTIVE)
+  studentId String
+  student   User     @relation(fields: [studentId], references: [id])
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, courseId])
+  @@index([studentId])
+  @@index([courseId])
+  @@index([status])
+}
+
+
+model EvaluationResult {
+  id           String     @id @default(uuid())
+  score        Int
+  maxScore     Int
+  passed       Boolean
+  studentId    String
+  student      User       @relation(fields: [studentId], references: [id])
+  evaluationId String
+  evaluation   Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  completedAt  DateTime   @default(now())
+
+  @@unique([studentId, evaluationId])
+  @@index([studentId])
+  @@index([evaluationId])
+  @@index([passed])
+}
